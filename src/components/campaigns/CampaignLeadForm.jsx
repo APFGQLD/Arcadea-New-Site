@@ -54,11 +54,17 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
 
     // A location picked elsewhere on the page ({ town }) is ticked here.
     // Adjusting state while rendering when the prop changes, per the React docs.
+    // On phones the optional fields start folded; picking a location opens
+    // them so the ticked town is visible.
+    const [showOpt, setShowOpt] = useState(false);
     const [seenPreselect, setSeenPreselect] = useState(null);
     if (preselect !== seenPreselect) {
         setSeenPreselect(preselect);
-        if (preselect?.town && !data.locations.includes(preselect.town)) {
-            setData({ ...data, locations: [...data.locations, preselect.town] });
+        if (preselect?.town) {
+            setShowOpt(true);
+            if (!data.locations.includes(preselect.town)) {
+                setData({ ...data, locations: [...data.locations, preselect.town] });
+            }
         }
     }
     const [trap, setTrap] = useState('');
@@ -140,7 +146,7 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
     const busy = status === 'sending';
 
     return (
-        <form className="cmp-form" onSubmit={onSubmit} noValidate={false}>
+        <form className={`cmp-form ${showOpt ? 'show-opt' : ''}`} onSubmit={onSubmit} noValidate={false}>
             <div className="cmp-form-row">
                 <div className="cmp-field">
                     <label htmlFor="cmp-name">Name</label>
@@ -160,8 +166,8 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
                     <input id="cmp-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required disabled={busy}
                         value={data.phone} onChange={(e) => set('phone', e.target.value)} />
                 </div>
-                <div className="cmp-field">
-                    <label htmlFor="cmp-budget">Budget</label>
+                <div className="cmp-field cmp-opt" id="cmp-budget-field">
+                    <label htmlFor="cmp-budget">Budget <small>(optional)</small></label>
                     <select id="cmp-budget" name="budget" disabled={busy}
                         value={data.budget} onChange={(e) => set('budget', e.target.value)}>
                         <option value="">Select a range</option>
@@ -183,6 +189,18 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
                 </div>
             </fieldset>
 
+            {/* Phones only (hidden on desktop by CSS) */}
+            <button
+                type="button"
+                className="cmp-text-btn cmp-phone-toggle cmp-opt-toggle"
+                aria-expanded={showOpt}
+                aria-controls="cmp-budget-field cmp-form-extra"
+                onClick={() => setShowOpt((v) => !v)}
+            >
+                {showOpt ? 'Fewer details −' : 'Add more detail (optional) +'}
+            </button>
+
+            <div className="cmp-opt cmp-form-extra" id="cmp-form-extra">
             <fieldset className="cmp-field cmp-choices">
                 <legend>Preferred locations <small>(optional, choose any)</small></legend>
                 <div className="cmp-chips">
@@ -200,6 +218,7 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
                 <label htmlFor="cmp-message">Anything we should know? <small>(optional)</small></label>
                 <textarea id="cmp-message" name="message" rows="3" disabled={busy}
                     value={data.message} onChange={(e) => set('message', e.target.value)} />
+            </div>
             </div>
 
             {/* Honeypot, hidden from people and screen readers */}
