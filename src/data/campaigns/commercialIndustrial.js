@@ -56,10 +56,13 @@ export const IMAGES = {
 /* ------------------------------------------------------------------ */
 
 export const HERO_STATS = [
-    { value: '5–8%', label: 'Indicative rental yields' },
-    { value: '3–5 yrs', label: 'Typical commercial lease terms' },
-    { value: 'SMSF', label: 'Superannuation investment opportunities' },
-    { value: 'Net leases', label: 'Tenant-funded outgoings, where recoverable' },
+    // "Guaranteed" kept at Jayden's request on 30 Nov 2026, as an exception to
+    // the brief's §2.4 "no guarantees" rule. It refers to the first-year lease.
+    { value: 'Long leases', label: 'First year guaranteed, with normal lease terms of 3–5 years' },
+    { value: 'Tenant pays', label: 'Most outgoings are the tenant’s responsibility' },
+    { value: 'SMSF eligible', label: 'Can still be bought in super, where eligible' },
+    // TODO (Jayden): confirm which state-based benefits this refers to, with a source
+    { value: 'Tax friendly', label: 'Benefits retained, depending on structure and state' },
 ];
 
 /* ------------------------------------------------------------------ */

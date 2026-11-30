@@ -72,9 +72,71 @@ function SectionHead({ eyebrow, title, lede, id }) {
     );
 }
 
+/**
+ * Scroll indicator under a swipe row: a hairline track with a gold thumb
+ * sized to the visible share of the row and moved with its scroll position.
+ * Phones only (CSS), and hidden whenever the row has nothing to scroll.
+ * Writes styles directly so scrolling never re-renders the page.
+ */
+function SwipeTrack({ targetRef }) {
+    const trackRef = useRef(null);
+    const thumbRef = useRef(null);
+
+    useEffect(() => {
+        const el = targetRef.current;
+        const track = trackRef.current;
+        const thumb = thumbRef.current;
+        if (!el || !track || !thumb) return undefined;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const { scrollWidth, clientWidth, scrollLeft } = el;
+            const ratio = scrollWidth > 0 ? Math.min(1, clientWidth / scrollWidth) : 1;
+            track.classList.toggle('is-static', ratio >= 0.99);
+            const max = scrollWidth - clientWidth;
+            const progress = max > 0 ? Math.min(1, Math.max(0, scrollLeft / max)) : 0;
+            thumb.style.width = `${ratio * 100}%`;
+            // translateX % is of the thumb's own width
+            thumb.style.transform = `translateX(${ratio > 0 ? (progress * (1 - ratio) * 100) / ratio : 0}%)`;
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        update();
+        el.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        // Rows inside an expander only get a size once it opens
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+        ro?.observe(el);
+        return () => {
+            el.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+            ro?.disconnect();
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, [targetRef]);
+
+    return (
+        <div className="cmp-track is-static" ref={trackRef} aria-hidden="true">
+            <span ref={thumbRef} />
+        </div>
+    );
+}
+
+/** A list that becomes a swipe row on phones, with its scroll indicator. */
+function SwipeRow({ as = 'ul', className, children }) {
+    const ref = useRef(null);
+    return (
+        <>
+            {React.createElement(as, { ref, className }, children)}
+            <SwipeTrack targetRef={ref} />
+        </>
+    );
+}
+
 function Stats({ items, columns = 3 }) {
     return (
-        <ul className={`cmp-stats cols-${columns}`}>
+        <SwipeRow className={`cmp-stats cols-${columns}`}>
             {items.map((s) => (
                 <li key={s.label} className="cmp-stat cmp-reveal">
                     <span className="cmp-stat-value">{s.value}</span>
@@ -89,7 +151,7 @@ function Stats({ items, columns = 3 }) {
                     )}
                 </li>
             ))}
-        </ul>
+        </SwipeRow>
     );
 }
 
@@ -159,6 +221,24 @@ function DataTable({ caption, columns, rows }) {
 /*  Charts (plain SVG/HTML: small, themeable, no chart library)          */
 /* ------------------------------------------------------------------ */
 
+/** "What is this?" toggle under a chart title: plain-language terms plus an example. */
+function Explain({ intro, terms, example }) {
+    return (
+        <details className="cmp-explain">
+            <summary>What is this?</summary>
+            <div className="cmp-explain-body">
+                <p>{intro}</p>
+                <dl>
+                    {terms.map(([term, meaning]) => (
+                        <div key={term}><dt>{term}</dt><dd>{meaning}</dd></div>
+                    ))}
+                </dl>
+                <p><em>For example (illustrative only):</em> {example}</p>
+            </div>
+        </details>
+    );
+}
+
 function GrowthLine({ data }) {
     const W = 640;
     const H = 260;
@@ -171,6 +251,15 @@ function GrowthLine({ data }) {
     return (
         <figure className="cmp-chart cmp-reveal">
             <figcaption className="cmp-chart-title">Cumulative industrial capital growth</figcaption>
+            <Explain
+                intro="How much industrial property values have risen in total since June 2024. Rent isn't counted. Each part of the name:"
+                terms={[
+                    ['Cumulative', 'Added up over time, so each point shows the total change since June 2024, which starts at 0%.'],
+                    ['Industrial', 'Warehouses, logistics and light industrial property.'],
+                    ['Capital growth', 'The change in property values only. Rental income is not included.'],
+                ]}
+                example="+12.7% means a property worth $500,000 in June 2024 would be valued at about $563,500 by June 2026, if it moved in line with the market. Individual properties vary."
+            />
             <svg
                 viewBox={`0 0 ${W} ${H}`}
                 role="img"
@@ -204,10 +293,23 @@ function GrowthLine({ data }) {
 }
 
 function RentBars({ data }) {
-    const max = 220;
+    // Headroom above the tallest bar for its value label; with less, the
+    // tallest bars get squeezed to the same height
+    const max = 270;
     return (
         <figure className="cmp-chart cmp-reveal">
             <figcaption className="cmp-chart-title">National prime net face rent ($/m²)</figcaption>
+            <Explain
+                intro="The headline yearly rent for the best industrial space, per square metre. Each part of the name:"
+                terms={[
+                    ['National', 'An average across Australia’s main industrial markets.'],
+                    ['Prime', 'Modern, high-quality buildings in good locations.'],
+                    ['Net', 'The rent the owner receives. The tenant generally pays the outgoings, such as rates and insurance, on top.'],
+                    ['Face rent', 'The rent written in the lease, before any incentives such as rent-free months.'],
+                    ['$/m²', 'Dollars per square metre of floor space, per year.'],
+                ]}
+                example="at $207/m², a 200 m² unit would lease for about $41,400 a year, before outgoings and any incentives."
+            />
             <ol
                 className="cmp-bars"
                 aria-label={`Bar chart of national prime net face rent per square metre: ${data.map((d) => `${d.label} $${d.value}`).join(', ')}`}
@@ -472,6 +574,8 @@ const REASONS = [
 
 const num = (i) => String(i + 1).padStart(2, '0');
 
+const PHONE_QUERY = '(max-width: 768px)';
+
 const prefersReducedMotion = () =>
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -531,75 +635,113 @@ function ReasonsBento() {
         return () => window.removeEventListener('resize', onResize);
     }, [open]);
 
+    // Phones show the cards as one swipe row, so the panel opens below the
+    // whole row rather than inside it
+    const [phone, setPhone] = useState(
+        () => typeof window !== 'undefined' && window.matchMedia?.(PHONE_QUERY).matches
+    );
+    useEffect(() => {
+        const mq = window.matchMedia?.(PHONE_QUERY);
+        if (!mq) return undefined;
+        const onChange = () => setPhone(mq.matches);
+        mq.addEventListener('change', onChange);
+        return () => mq.removeEventListener('change', onChange);
+    }, []);
+
     const reason = open == null ? null : REASONS[open];
     const Body = reason?.Body;
 
+    const panelContent = reason && (
+        <>
+            <div className="cmp-rpanel-bar">
+                <span className="cmp-reason-num">{num(open)} / 07</span>
+                <button type="button" className="cmp-text-btn" onClick={close}>
+                    Close <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <h3 className="cmp-h3 cmp-rpanel-title" id="cmp-reason-panel-title" tabIndex={-1} ref={titleRef}>
+                {reason.title}
+            </h3>
+            {reason.intro && <p className="cmp-reason-intro">{reason.intro}</p>}
+            <div className="cmp-rpanel-body"><Body /></div>
+            <div className="cmp-rpanel-foot">
+                <div className="cmp-rpanel-nav">
+                    <button type="button" className="cmp-text-btn" disabled={open === 0} onClick={() => show(open - 1)}>
+                        ← Previous
+                    </button>
+                    <button type="button" className="cmp-text-btn" disabled={open === REASONS.length - 1} onClick={() => show(open + 1)}>
+                        Next reason →
+                    </button>
+                </div>
+                <a href="#book" className="cmp-btn cmp-btn-primary" onClick={() => trackEvent('cta_click', { campaign: CAMPAIGN_ID, location: `reason-${open + 1}` })}>
+                    Book a discussion
+                </a>
+            </div>
+        </>
+    );
+
+    const panelProps = {
+        className: 'cmp-bento-panel',
+        id: 'cmp-reason-panel',
+        ref: panelRef,
+        role: 'region',
+        'aria-labelledby': 'cmp-reason-panel-title',
+    };
+
     return (
-        <ul className="cmp-bento">
-            {REASONS.map((r, i) => (
-                <React.Fragment key={r.title}>
-                    <li
-                        ref={(el) => { itemRefs.current[i] = el; }}
-                        className={`cmp-bento-item ${r.size === 'wide' ? 'is-wide' : ''} cmp-reveal`}
-                    >
-                        <button
-                            type="button"
-                            ref={(el) => { cardRefs.current[i] = el; }}
-                            className={`cmp-bento-card ${r.photo ? 'has-photo' : ''}`}
-                            aria-expanded={open === i}
-                            aria-controls="cmp-reason-panel"
-                            onClick={() => (open === i ? close() : show(i))}
-                        >
-                            {r.photo && <Photo image={{ ...r.photo, alt: '' }} sizes="(max-width: 768px) 90vw, 56vw" className="cmp-bento-photo" />}
-                            <span className="cmp-bento-num">{num(i)} / 07</span>
-                            <span className="cmp-bento-title">{r.title}</span>
-                            <span className="cmp-bento-stat">{r.stat}</span>
-                            <span className="cmp-bento-teaser">{r.teaser}</span>
-                            <span className="cmp-bento-more">{open === i ? 'Close −' : 'Read more +'}</span>
-                        </button>
-                    </li>
-                    {reason && after === i && (
+        <>
+            <p className="cmp-swipe-hint">Swipe for all seven. Tap one for the detail.</p>
+            <SwipeRow className="cmp-bento">
+                {REASONS.map((r, i) => (
+                    <React.Fragment key={r.title}>
                         <li
-                            className="cmp-bento-panel"
-                            id="cmp-reason-panel"
-                            ref={panelRef}
-                            role="region"
-                            aria-labelledby="cmp-reason-panel-title"
-                            key={`panel-${open}`}
+                            ref={(el) => { itemRefs.current[i] = el; }}
+                            className={`cmp-bento-item ${r.size === 'wide' ? 'is-wide' : ''} cmp-reveal`}
                         >
-                            <div className="cmp-rpanel-bar">
-                                <span className="cmp-reason-num">{num(open)} / 07</span>
-                                <button type="button" className="cmp-text-btn" onClick={close}>
-                                    Close <span aria-hidden="true">×</span>
-                                </button>
-                            </div>
-                            <h3 className="cmp-h3 cmp-rpanel-title" id="cmp-reason-panel-title" tabIndex={-1} ref={titleRef}>
-                                {reason.title}
-                            </h3>
-                            {reason.intro && <p className="cmp-reason-intro">{reason.intro}</p>}
-                            <div className="cmp-rpanel-body"><Body /></div>
-                            <div className="cmp-rpanel-foot">
-                                <div className="cmp-rpanel-nav">
-                                    <button type="button" className="cmp-text-btn" disabled={open === 0} onClick={() => show(open - 1)}>
-                                        ← Previous
-                                    </button>
-                                    <button type="button" className="cmp-text-btn" disabled={open === REASONS.length - 1} onClick={() => show(open + 1)}>
-                                        Next reason →
-                                    </button>
-                                </div>
-                                <a href="#book" className="cmp-btn cmp-btn-primary" onClick={() => trackEvent('cta_click', { campaign: CAMPAIGN_ID, location: `reason-${open + 1}` })}>
-                                    Book a discussion
-                                </a>
-                            </div>
+                            <button
+                                type="button"
+                                ref={(el) => { cardRefs.current[i] = el; }}
+                                className={`cmp-bento-card ${r.photo ? 'has-photo' : ''}`}
+                                aria-expanded={open === i}
+                                aria-controls="cmp-reason-panel"
+                                onClick={() => (open === i ? close() : show(i))}
+                            >
+                                {r.photo && <Photo image={{ ...r.photo, alt: '' }} sizes="(max-width: 768px) 70vw, 56vw" className="cmp-bento-photo" />}
+                                <span className="cmp-bento-num">{num(i)} / 07</span>
+                                <span className="cmp-bento-title">{r.title}</span>
+                                <span className="cmp-bento-stat">{r.stat}</span>
+                                <span className="cmp-bento-teaser">{r.teaser}</span>
+                                <span className="cmp-bento-more">{open === i ? 'Close −' : 'Read more +'}</span>
+                            </button>
                         </li>
-                    )}
-                </React.Fragment>
-            ))}
-        </ul>
+                        {!phone && reason && after === i && (
+                            <li {...panelProps} key={`panel-${open}`}>{panelContent}</li>
+                        )}
+                    </React.Fragment>
+                ))}
+            </SwipeRow>
+            {phone && reason && <div {...panelProps} key={`panel-${open}`}>{panelContent}</div>}
+        </>
     );
 }
 
-/** Summary line plus a button that reveals the rest of a section. */
+/** Price range and lease offer, shown under the hero and in Current opportunities. */
+function OfferFacts() {
+    return (
+        <>
+            <div>
+                <span className="cmp-offer-label">Currently from</span>
+                <span className="cmp-offer-value">{fmtK(D.PRICE.from)} – {fmtK(D.PRICE.to)}</span>
+            </div>
+            <div>
+                <span className="cmp-offer-label">Every property</span>
+                <span className="cmp-offer-value">5% first-year lease in place</span>
+            </div>
+        </>
+    );
+}
+
+/** Summary line, then a button under it that reveals the rest of a section. */
 function Expander({ id, label, summary, children }) {
     const [open, setOpen] = useState(false);
     return (
@@ -628,8 +770,6 @@ function Expander({ id, label, summary, children }) {
 }
 
 // The figures shown up front; the rest sit behind each section's expander
-const DOWNTURN_KEY = [0, 1, 3, 4].map((i) => D.DOWNTURN[i]);
-const DOWNTURN_MORE = [2, 5].map((i) => D.DOWNTURN[i]);
 const INDUSTRIAL_KEY = [D.INDUSTRIAL_STATS[1], D.INDUSTRIAL_STATS[3], D.LEASING_STATS[0], D.LEASING_STATS[2]];
 const INDUSTRIAL_MORE = [D.INDUSTRIAL_STATS[2], D.INDUSTRIAL_STATS[4], D.LEASING_STATS[1], D.LEASING_STATS[3], D.LEASING_STATS[4]];
 
@@ -645,6 +785,7 @@ const CommercialIndustrialPage = () => {
     const bookRef = useRef(null);
     const [showSticky, setShowSticky] = useState(false);
     const [preselect, setPreselect] = useState(null);
+    const [fineOpen, setFineOpen] = useState(false);
 
     useEffect(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -775,6 +916,14 @@ const CommercialIndustrialPage = () => {
                 </div>
             </header>
 
+            {/* ---------------- The offer, up front (repeated in Current opportunities) ---------------- */}
+            <aside className="cmp-offer-strip" aria-label="Current offer">
+                <div className="cmp-wrap cmp-offer-strip-inner">
+                    <OfferFacts />
+                    <a href="#opportunities" className="cmp-offer-link">See the nine locations →</a>
+                </div>
+            </aside>
+
             {/* ---------------- 01 The shift in residential ---------------- */}
             <section className="cmp-section" aria-labelledby="shift-title">
                 <div className="cmp-wrap">
@@ -789,71 +938,71 @@ const CommercialIndustrialPage = () => {
                             </p>
                         }
                     />
-                    <ol className="cmp-cards cols-3">
-                        {D.POLICY_CHANGES.map((c, i) => (
+                    <SwipeRow className="cmp-cards cols-3">
+                        {D.POLICY_CHANGES.map((c) => (
                             <li key={c.title} className="cmp-card cmp-reveal">
-                                <span className="cmp-card-num">{String(i + 1).padStart(2, '0')}</span>
                                 <h3 className="cmp-card-title">{c.title}</h3>
                                 <p>{c.body}</p>
                             </li>
                         ))}
-                    </ol>
+                    </SwipeRow>
                     <p className="cmp-footnote cmp-reveal">
                         Sources: Australian Taxation Office, 29 June 2026; Property Council of Australia, 1 July 2026.
                     </p>
 
                     <h3 className="cmp-h3 cmp-reveal">The residential downturn</h3>
-                    <Stats items={DOWNTURN_KEY} columns={4} />
+                    <Expander
+                        id="residential-more"
+                        label="View the data"
+                        summary="Values, sales volumes and price forecasts since the 2026 Budget changes."
+                    >
+                        <Stats items={D.DOWNTURN} columns={3} />
+                        <p className="cmp-body cmp-downturn-note">
+                            Cotality independently confirms that federal budget changes have added downward pressure,
+                            alongside rising interest rates and affordability constraints.
+                        </p>
+                        <div className="cmp-split cmp-split-forecast">
+                            <div>
+                                <h3 className="cmp-h4">
+                                    <SourceChip logo="kpmg.svg" name="KPMG" /> House price forecasts, August 2026
+                                </h3>
+                                <ul className="cmp-forecasts">
+                                    {D.KPMG_FORECASTS.map((f) => (
+                                        <li key={f.label}>
+                                            <span className="cmp-forecast-value">{f.value}</span>
+                                            <span>{f.label}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <p className="cmp-footnote">Forecasts, not guarantees. Source: KPMG, August 2026.</p>
+                            </div>
+                            <div>
+                                <h3 className="cmp-h4">
+                                    <SourceChip logo="commonwealth-bank-horizontal.png" name="Commonwealth Bank" /> Commonwealth Bank, May 2026
+                                </h3>
+                                <p className="cmp-body">
+                                    Prices are estimated to be around <strong>3% below the no-reform baseline</strong>, rather
+                                    than an outright decline.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="cmp-photo-pair">
+                            <Photo image={D.IMAGES.townhouses} sizes="(max-width: 768px) 45vw, 40vw" className="cmp-photo-card" />
+                            <Photo image={D.IMAGES.forSale} sizes="(max-width: 768px) 45vw, 40vw" className="cmp-photo-card" />
+                        </div>
+                    </Expander>
                     <p className="cmp-footnote cmp-source-row cmp-reveal">
                         <SourceChip logo="cotality.png" name="Cotality" />
                         <SourceChip logo="abc-news.svg" name="ABC News" />
                         <SourceChip logo="reuters.svg" name="Reuters" />
                         <SourceChip logo="newscomau.png" name="news.com.au" />
-                        <span>Sources: Cotality, ABC News, Reuters, news.com.au, November 2026.</span>
+                        <SourceChip logo="kpmg.svg" name="KPMG" />
+                        <SourceChip logo="commonwealth-bank-horizontal.png" name="Commonwealth Bank" />
+                        <span>
+                            Sources: Cotality, ABC News, Reuters and news.com.au, November 2026; KPMG, August 2026;
+                            Commonwealth Bank, May 2026.
+                        </span>
                     </p>
-
-                    <Expander id="residential-more" label="View forecasts and detail">
-                    <div className="cmp-split cmp-split-forecast">
-                        <div className="cmp-reveal">
-                            <h3 className="cmp-h4">
-                                <SourceChip logo="kpmg.svg" name="KPMG" /> House price forecasts, August 2026
-                            </h3>
-                            <ul className="cmp-forecasts">
-                                {D.KPMG_FORECASTS.map((f) => (
-                                    <li key={f.label}>
-                                        <span className="cmp-forecast-value">{f.value}</span>
-                                        <span>{f.label}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="cmp-footnote">Forecasts, not guarantees. Source: KPMG, August 2026.</p>
-                        </div>
-                        <div className="cmp-reveal">
-                            <h3 className="cmp-h4">
-                                <SourceChip logo="commonwealth-bank-horizontal.png" name="Commonwealth Bank" /> Commonwealth Bank, May 2026
-                            </h3>
-                            <p className="cmp-body">
-                                Prices are estimated to be around <strong>3% below the no-reform baseline</strong>, rather
-                                than an outright decline.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="cmp-downturn">
-                        <div className="cmp-downturn-photos cmp-reveal">
-                            <Photo image={D.IMAGES.townhouses} sizes="(max-width: 1024px) 90vw, 40vw" className="cmp-photo-card" />
-                            <Photo image={D.IMAGES.forSale} sizes="(max-width: 1024px) 90vw, 40vw" className="cmp-photo-card" />
-                        </div>
-                        <div>
-                            <Stats items={DOWNTURN_MORE} columns={2} />
-                            <p className="cmp-body cmp-reveal">
-                                Cotality independently confirms that federal budget changes have added downward pressure,
-                                alongside rising interest rates and affordability constraints.
-                            </p>
-                            <p className="cmp-footnote">Sources: Cotality, ABC News, Reuters, news.com.au, November 2026.</p>
-                        </div>
-                    </div>
-                    </Expander>
                 </div>
             </section>
 
@@ -862,14 +1011,13 @@ const CommercialIndustrialPage = () => {
                 <div className="cmp-wrap">
                     <SectionHead
                         id="booming-title"
-                        eyebrow="Industrial is booming"
-                        title="Rising values. Rising rents."
+                        eyebrow="Rising values. Rising rents."
+                        title="Industrial is booming."
                         lede={<p>While residential has softened, industrial property has kept growing.</p>}
                     />
                     <Stats items={INDUSTRIAL_KEY} columns={4} />
-                    <div className="cmp-split cmp-charts">
+                    <div className="cmp-charts">
                         <GrowthLine data={D.CAPITAL_GROWTH} />
-                        <RentBars data={D.PRIME_RENT} />
                     </div>
 
                     <Expander
@@ -877,6 +1025,9 @@ const CommercialIndustrialPage = () => {
                         label="View the leasing research"
                         summary="Leasing is booming too: take-up, effective rents and forecast rental growth from CBRE, JLL, Colliers, Knight Frank and Cushman & Wakefield."
                     >
+                    <div className="cmp-charts cmp-charts-more">
+                        <RentBars data={D.PRIME_RENT} />
+                    </div>
                     <Stats items={INDUSTRIAL_MORE} columns={5} />
 
                     <ul className="cmp-headlines">
@@ -917,7 +1068,7 @@ const CommercialIndustrialPage = () => {
                     <SectionHead
                         id="small-format-title"
                         eyebrow="Strata warehouses"
-                        title="Small format. Big opportunity."
+                        title="Big opportunity in small business."
                         lede={<p>Strata warehouses have been among the strongest performers in commercial property.</p>}
                     />
                     <Stats items={D.STRATA_STATS} columns={4} />
@@ -1010,19 +1161,19 @@ const CommercialIndustrialPage = () => {
                         }
                     />
                     <DashList items={D.DEMAND_FACTORS} columns={3} />
-                    <ul className="cmp-tiles cols-3">
+                    <SwipeRow className="cmp-tiles cols-3">
                         {D.BUSINESS_TYPES.map((b) => (
                             <li key={b.title} className="cmp-tile cmp-reveal">
                                 <Photo image={b.image} sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, 28vw" />
                                 <span className="cmp-tile-title">{b.title}</span>
                             </li>
                         ))}
-                    </ul>
+                    </SwipeRow>
                 </div>
             </section>
 
             {/* ---------------- 06 Current opportunities ---------------- */}
-            <section className="cmp-section cmp-section-alt cmp-opps" aria-labelledby="opportunities-title">
+            <section className="cmp-section cmp-section-alt cmp-opps" id="opportunities" aria-labelledby="opportunities-title">
                 <div className="cmp-wrap">
                     <div className="cmp-opps-head">
                         <SectionHead
@@ -1032,14 +1183,7 @@ const CommercialIndustrialPage = () => {
                             lede={<p>Small-format industrial and warehouse units of about 100–300 m², with more projects coming soon.</p>}
                         />
                         <div className="cmp-offer cmp-reveal">
-                            <div>
-                                <span className="cmp-offer-label">Currently from</span>
-                                <span className="cmp-offer-value">{fmtK(D.PRICE.from)} – {fmtK(D.PRICE.to)}</span>
-                            </div>
-                            <div>
-                                <span className="cmp-offer-label">Every property</span>
-                                <span className="cmp-offer-value">5% first-year lease in place</span>
-                            </div>
+                            <OfferFacts />
                         </div>
                     </div>
                     <ul className="cmp-strips cmp-reveal" aria-label="Locations">
@@ -1108,11 +1252,22 @@ const CommercialIndustrialPage = () => {
                 <div className="cmp-wrap">
                     <h2 className="cmp-h4" id="fine-title">Important information</h2>
                     <p className="cmp-disclaimer">{D.DISCLAIMER}</p>
-                    <p className="cmp-fine-text">{D.SMSF_NOTE}</p>
                     <p className="cmp-fine-text">
                         Arcadea Property does not hold an Australian Financial Services Licence. Licensed Real Estate
                         Agent No. 4857148. Information current as at {D.UPDATED}.
                     </p>
+                    {/* Phones fold the rest behind this toggle; desktop always shows it */}
+                    <button
+                        type="button"
+                        className="cmp-text-btn cmp-phone-toggle"
+                        aria-expanded={fineOpen}
+                        aria-controls="fine-extra"
+                        onClick={() => setFineOpen((v) => !v)}
+                    >
+                        {fineOpen ? 'Hide sources and notes −' : 'Sources and full notes +'}
+                    </button>
+                    <div id="fine-extra" className={`cmp-phone-fold ${fineOpen ? 'is-open' : ''}`}>
+                    <p className="cmp-fine-text">{D.SMSF_NOTE}</p>
                     <h3 className="cmp-h5">Research referenced</h3>
                     <ul className="cmp-logo-strip">
                         {D.RESEARCH_LOGOS.map(([file, name]) => (
@@ -1127,6 +1282,7 @@ const CommercialIndustrialPage = () => {
                     <ul className="cmp-sources">
                         {D.SOURCES.map((s) => <li key={s}>{s}</li>)}
                     </ul>
+                    </div>
                 </div>
             </section>
 

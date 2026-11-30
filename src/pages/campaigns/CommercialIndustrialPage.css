@@ -50,6 +50,21 @@
     outline-offset: 3px;
 }
 
+/* index.css gives every <button> z-index: 1000, which lifts positioned
+   buttons (the reason cards) above the sticky "Book a discussion" bar. */
+.cmp-page button { z-index: auto; }
+
+/* Residential downturn detail (inside its expander) */
+.cmp-downturn-note { margin: 24px 0 0; max-width: 72ch; }
+.cmp-photo-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 48px;
+}
+.cmp-photo-pair .cmp-photo-card { aspect-ratio: 3 / 2; }
+.cmp-more-region + .cmp-source-row { margin-top: 24px; }
+
 .cmp-visually-hidden {
     position: absolute !important;
     width: 1px;
@@ -264,6 +279,24 @@
     color: var(--cmp-on-photo-soft);
     max-width: 52ch;
     margin: 0 0 40px;
+}
+
+/* Phones: the hero overlay deepens towards the bottom, where the paragraph,
+   buttons and figures sit over the bright corridor floor. This is the one
+   gradient on the page (an exception to Arcadea Flat, in the spirit of the
+   site's existing --hero-gradient); wider screens keep the flat scrim. */
+@media (max-width: 768px) {
+    .cmp-hero-media::after {
+        background: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.5) 0%,
+            rgba(0, 0, 0, 0.6) 30%,
+            rgba(0, 0, 0, 0.78) 55%,
+            rgba(0, 0, 0, 0.88) 80%,
+            rgba(0, 0, 0, 0.92) 100%
+        );
+    }
+    .cmp-hero-sub { margin-bottom: 32px; }
 }
 
 .cmp-hero-note {
@@ -493,6 +526,41 @@
 /* ---------------- Charts ---------------- */
 
 .cmp-charts { margin: 64px 0 0; }
+/* One chart per block now, so keep it from stretching across the full column */
+.cmp-charts > .cmp-chart { max-width: 860px; }
+.cmp-charts-more { margin: 0 0 40px; }
+
+/* "What is this?" explainer under a chart title */
+.cmp-explain { margin: -12px 0 24px; }
+.cmp-explain summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cmp-gold-text);
+    transition: color 0.25s ease;
+}
+.cmp-explain summary::-webkit-details-marker { display: none; }
+.cmp-explain summary::after { content: ' +'; }
+.cmp-explain[open] summary::after { content: ' −'; }
+.cmp-explain summary:hover { color: var(--text-primary); }
+.cmp-explain-body {
+    margin-top: 16px;
+    padding: 4px 0 4px 20px;
+    border-left: 1px solid var(--cmp-gold-fill);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--cmp-text-2);
+}
+.cmp-explain-body p { margin: 0 0 14px; }
+.cmp-explain-body dl { margin: 0 0 14px; display: grid; gap: 10px; }
+.cmp-explain-body dl div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
+.cmp-explain-body dt { color: var(--text-primary); font-weight: 600; }
+.cmp-explain-body dd { margin: 0; }
+.cmp-explain-body em { color: var(--text-primary); font-style: normal; }
 
 .cmp-chart {
     margin: 0;
@@ -971,6 +1039,68 @@
     line-height: 1.1;
 }
 
+/* The same two facts in a band straight under the hero */
+.cmp-offer-strip {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--cmp-rule-gold);
+}
+
+.cmp-offer-strip-inner {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: start;
+    gap: 16px 72px;
+    padding: 32px 0;
+}
+
+.cmp-offer-strip-inner > div { display: flex; flex-direction: column; gap: 8px; }
+.cmp-offer-strip .cmp-offer-value { font-size: clamp(1.5rem, 2.6vw, 2.2rem); }
+
+.cmp-offer-link {
+    justify-self: end;
+    align-self: end;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: color 0.25s ease;
+}
+
+.cmp-offer-link:hover { color: var(--cmp-gold-text); }
+
+/* Phones: the hero fades to near black, so a full-width dark band blends
+   into it. Make the offer a distinct card instead: inset, lighter panel,
+   gold border, gold figures, and space above it. */
+@media (max-width: 768px) {
+    .cmp-offer-strip {
+        background: var(--bg-primary);
+        border-bottom: 0;
+        padding: 28px 0 8px;
+    }
+    .cmp-offer-strip-inner {
+        grid-template-columns: auto 1fr;
+        gap: 18px 24px;
+        padding: 22px 20px;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--cmp-gold-fill);
+        border-radius: var(--cmp-radius-field);
+    }
+    :root[data-theme='light'] .cmp-offer-strip-inner { background: #faf7f0; }
+    .cmp-offer-strip .cmp-offer-value { font-size: 1.4rem; color: var(--cmp-gold-text); }
+    /* Keep the price range on one line; the lease text can wrap */
+    .cmp-offer-strip-inner > div:first-child .cmp-offer-value { white-space: nowrap; }
+    .cmp-offer-strip .cmp-offer-label { font-size: 0.66rem; letter-spacing: 0.2em; color: var(--cmp-text-2); }
+    .cmp-offer-link {
+        grid-column: 1 / -1;
+        justify-self: stretch;
+        text-align: center;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-color);
+    }
+}
+
 /* ---------------- Book ---------------- */
 
 .cmp-book {
@@ -1432,12 +1562,12 @@
 
 /* ---------------- Expandable strata research ---------------- */
 
+/* Summary line, with the button under it on the left */
 .cmp-more-bar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px 48px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
     margin-top: 40px;
 }
 
@@ -1608,4 +1738,196 @@
     .cmp-bento-card { transition: none; }
     .cmp-more-region,
     .cmp-bento-panel { animation: none; }
+}
+
+/* =================================================================
+   Phones: shorter and lighter on stats. Desktop and tablet are untouched.
+   ================================================================= */
+
+/* Desktop defaults for the phone-only pieces */
+.cmp-phone-toggle,
+.cmp-swipe-hint,
+.cmp-track { display: none; }
+.cmp-form-extra { display: grid; gap: 24px; }
+
+/* Charts and bars that mount inside an expander show fully drawn */
+.cmp-more-region .cmp-line,
+.cmp-bento-panel .cmp-line { stroke-dashoffset: 0; animation: none; }
+.cmp-more-region .cmp-bar,
+.cmp-bento-panel .cmp-bar { height: var(--h); }
+
+@media (max-width: 768px) {
+    .cmp-phone-toggle { display: inline-block; justify-self: start; }
+
+    /* Swipe rows: one card wide, the next one peeking in from the right */
+    .cmp-stats,
+    .cmp-stats.cols-2,
+    .cmp-stats.cols-3,
+    .cmp-stats.cols-4,
+    .cmp-stats.cols-5,
+    .cmp-tiles,
+    .cmp-tiles.cols-3 {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin-inline: -5vw;
+        padding-inline: 5vw;
+        scroll-padding-inline: 5vw;
+        scrollbar-width: none;
+        border-top: 0;
+    }
+
+    .cmp-stats::-webkit-scrollbar,
+    .cmp-tiles::-webkit-scrollbar { display: none; }
+
+    /* Swipe indicator: hairline track, gold thumb that follows the scroll */
+    .cmp-track {
+        display: block;
+        position: relative;
+        height: 3px;
+        margin: 16px 0 0;
+        border-radius: 999px;
+        background: var(--border-color);
+        overflow: hidden;
+    }
+    .cmp-track > span {
+        display: block;
+        height: 100%;
+        width: 30%;
+        border-radius: 999px;
+        background: var(--cmp-gold-text);
+        will-change: transform;
+    }
+    .cmp-track.is-static { display: none; }
+    :root[data-theme='light'] .cmp-track { background: #dcd6cb; }
+
+    .cmp-stat {
+        flex: 0 0 72%;
+        scroll-snap-align: start;
+        padding: 22px 20px;
+        border: 1px solid var(--cmp-rule-soft);
+        border-radius: var(--cmp-radius-field);
+    }
+
+    .cmp-stat-value { font-size: 2.3rem; }
+
+    /* Business types: portrait cards */
+    .cmp-tile {
+        flex: 0 0 64%;
+        aspect-ratio: 4 / 5;
+        scroll-snap-align: start;
+    }
+
+    .cmp-tile-title { left: 20px; right: 20px; bottom: 20px; font-size: 1.3rem; }
+
+    /* Demand factors: a tighter single list */
+    .cmp-dash.cols-3 { gap: 8px; margin-bottom: 32px; }
+
+    .cmp-charts { margin-top: 40px; }
+    .cmp-charts-more { margin: 0 0 32px; }
+
+    /* Residential policy cards: a swipe row like the stats */
+    .cmp-cards.cols-3 {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin-inline: -5vw;
+        padding-inline: 5vw;
+        scroll-padding-inline: 5vw;
+        scrollbar-width: none;
+    }
+    .cmp-cards.cols-3::-webkit-scrollbar { display: none; }
+    .cmp-card {
+        flex: 0 0 80%;
+        scroll-snap-align: start;
+        padding: 20px;
+        border: 1px solid var(--cmp-rule-soft);
+        border-top-color: var(--cmp-rule-gold);
+        border-radius: var(--cmp-radius-field);
+    }
+    .cmp-card-title { font-size: 1.35rem; margin: 8px 0 10px; }
+    .cmp-card p { font-size: 0.95rem; line-height: 1.6; }
+
+    /* Tighter rhythm between sections */
+    .cmp-section { padding: 40px 0 72px; }
+    .cmp-section-alt { padding-top: 72px; }
+    .cmp-head { margin-bottom: 28px; }
+    .cmp-more-bar { margin-top: 28px; }
+
+    /* Booking: the form does the talking */
+    .cmp-book { gap: 32px; }
+    .cmp-book-copy .cmp-dash { display: none; }
+    .cmp-book-copy .cmp-body { margin-bottom: 16px; }
+
+    .cmp-h3 { margin: 48px 0 20px; }
+
+    /* Compact reason cards: number, title and headline figure */
+    .cmp-bento { gap: 10px; }
+    .cmp-bento-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            'num  more'
+            'title title'
+            'stat stat';
+        align-items: baseline;
+        gap: 6px 16px;
+        padding: 20px 22px;
+    }
+    .cmp-bento-num { grid-area: num; font-size: 0.85rem; }
+    .cmp-bento-more { grid-area: more; padding-top: 0; font-size: 0.7rem; }
+    .cmp-bento-title { grid-area: title; font-size: 1.2rem; max-width: none; }
+    .cmp-bento-stat { grid-area: stat; font-size: 1.7rem; padding-top: 4px; margin-top: 0; align-self: end; }
+    .cmp-bento-teaser { display: none; }
+
+    /* The seven reasons: one swipe row; the panel opens below it */
+    .cmp-swipe-hint {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--cmp-text-2);
+        margin: -12px 0 16px;
+    }
+    .cmp-bento {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin-inline: -5vw;
+        padding-inline: 5vw;
+        scroll-padding-inline: 5vw;
+        scrollbar-width: none;
+    }
+    .cmp-bento::-webkit-scrollbar { display: none; }
+    .cmp-bento-item,
+    .cmp-bento-item.is-wide,
+    .cmp-bento-item:nth-child(6) { flex: 0 0 72%; scroll-snap-align: start; }
+    .cmp-bento-card { grid-template-rows: auto 1fr auto; min-height: 168px; }
+    div.cmp-bento-panel { margin-top: 16px; }
+
+    /* Locations: a two-column grid of short tiles */
+    .cmp-strips {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .cmp-strip,
+    .cmp-strip:hover,
+    .cmp-strip:focus-within { height: 104px; }
+    .cmp-strip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .cmp-strip-town { left: 16px; bottom: 16px; font-size: 1.2rem; }
+    .cmp-strip-state { top: 14px; left: 16px; right: auto; bottom: auto; font-size: 0.62rem; }
+
+    /* Form: optional fields fold away until asked for */
+    .cmp-form:not(.show-opt) .cmp-opt { display: none; }
+    .cmp-form-row { gap: 20px; }
+    .cmp-form { gap: 20px; }
+
+    /* Fine print: disclaimer and licence line stay; the rest folds */
+    .cmp-phone-fold:not(.is-open) { display: none; }
+    .cmp-fine { padding-bottom: 64px; }
 }
