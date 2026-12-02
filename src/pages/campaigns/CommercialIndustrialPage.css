@@ -1103,6 +1103,9 @@
 
 /* ---------------- Book ---------------- */
 
+/* Deep links (#book, #opportunities…) stop below the fixed navbar */
+.cmp-section[id] { scroll-margin-top: 48px; }
+
 .cmp-book {
     display: grid;
     grid-template-columns: 2fr 3fr;
@@ -1243,6 +1246,16 @@
 
 .cmp-form-done .cmp-h3 { margin: 0 0 16px; }
 .cmp-form-done p { color: var(--cmp-text-2); line-height: 1.7; }
+.cmp-form-replay { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--border-color); }
+.cmp-form-replay-title {
+    margin: 0 0 8px;
+    font-family: var(--font-heading, 'Josefin Sans', sans-serif);
+    font-weight: 300;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+}
+.cmp-form-replay p { margin: 0 0 24px; }
+.cmp-form-done .cmp-form-replay a.cmp-btn { color: #ffffff; text-decoration: none; }
 
 /* ---------------- Fine print ---------------- */
 

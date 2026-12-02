@@ -788,8 +788,19 @@ const CommercialIndustrialPage = () => {
     const [fineOpen, setFineOpen] = useState(false);
 
     useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         captureAttribution(VARIANT);
+        // Deep links such as /campaigns/commercial#book land on that section;
+        // everything else starts at the top.
+        const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+        if (!target) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            return undefined;
+        }
+        const jump = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        jump();
+        // Images and web fonts above the section can still shift it after first paint.
+        const settle = setTimeout(jump, 600);
+        return () => clearTimeout(settle);
     }, []);
 
     useEffect(() => {
@@ -876,6 +887,7 @@ const CommercialIndustrialPage = () => {
             budgetOptions={D.BUDGET_OPTIONS}
             locationOptions={D.LOCATIONS.map((l) => l.town)}
             preselect={preselect}
+            replay={D.WEBINAR}
         />
     );
 

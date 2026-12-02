@@ -31,6 +31,18 @@ export const CONTACT = {
     phone: '',
 };
 
+/**
+ * Webinar replay offered after someone sends the enquiry form. The room is a
+ * static page (public/campaigns/commercial/webinar), see docs/webinar-room.
+ * Set to null to stop offering it.
+ */
+export const WEBINAR = {
+    url: '/campaigns/commercial/webinar?utm_source=landing-page&utm_medium=enquiry-form&utm_campaign=industrial-shift',
+    title: 'Watch the webinar replay',
+    text: 'Our 10-minute replay walks through the seven reasons in more detail. You can start it now, with no extra sign-up.',
+    label: 'Watch the replay →',
+};
+
 export const PRICE = { from: 399000, to: 999000 };
 
 /* ------------------------------------------------------------------ */

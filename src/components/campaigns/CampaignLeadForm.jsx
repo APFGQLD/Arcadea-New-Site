@@ -30,6 +30,21 @@ const WEB3FORMS_ACCESS_KEY = 'b3b849b8-aba3-4477-9c72-290007faa250';
 
 const EMPTY = { name: '', email: '', phone: '', interest: '', locations: [], budget: '', message: '', consent: false };
 
+/*
+ * The webinar room (public/campaigns/commercial/webinar) is on the same site and
+ * reads this localStorage key, so someone who has just sent the form goes
+ * straight past its sign-up gate. Keep the key in step with KEY + "viewer" there.
+ */
+const WEBINAR_VIEWER_KEY = 'arcadea_webinar_viewer';
+
+function rememberWebinarViewer({ name, email, phone }) {
+    try {
+        localStorage.setItem(WEBINAR_VIEWER_KEY, JSON.stringify({ name, email: email.toLowerCase(), phone, source: 'enquiry' }));
+    } catch {
+        // Storage blocked (private mode etc.): the room just shows its own sign-up form.
+    }
+}
+
 async function sendToLeadrouter(fields) {
     await fetch(LEADROUTER_URL, {
         method: 'POST',
@@ -49,7 +64,7 @@ async function sendToWeb3Forms(fields, subject) {
     if (!json.success) throw new Error('Web3Forms rejected the submission');
 }
 
-const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetOptions, locationOptions, preselect }) => {
+const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetOptions, locationOptions, preselect, replay }) => {
     const [data, setData] = useState(EMPTY);
 
     // A location picked elsewhere on the page ({ town }) is ticked here.
@@ -119,6 +134,7 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
                 interest: data.interest,
                 budget: data.budget,
             });
+            if (replay) rememberWebinarViewer(fields);
             setSentName(data.name.trim().split(/\s+/)[0]);
             setData(EMPTY);
             setStatus('success');
@@ -136,9 +152,23 @@ const CampaignLeadForm = ({ campaign, variant, subject, interestOptions, budgetO
                     One of our team will contact you to find a time for your 20-minute discussion, on Zoom or
                     Teams, whichever suits you.
                 </p>
-                <p>
-                    While you wait, <a href="#seven-reasons">revisit the seven reasons →</a>
-                </p>
+                {replay ? (
+                    <div className="cmp-form-replay">
+                        <h4 className="cmp-form-replay-title">{replay.title}</h4>
+                        <p>{replay.text}</p>
+                        <a
+                            className="cmp-btn cmp-btn-primary"
+                            href={replay.url}
+                            onClick={() => trackEvent('cta_click', { campaign, location: 'form_success_replay' })}
+                        >
+                            {replay.label}
+                        </a>
+                    </div>
+                ) : (
+                    <p>
+                        While you wait, <a href="#seven-reasons">revisit the seven reasons →</a>
+                    </p>
+                )}
             </div>
         );
     }
