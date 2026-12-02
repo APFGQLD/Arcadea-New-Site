@@ -30,7 +30,7 @@ If you edit the script later, use **Deploy → Manage deployments → Edit → N
 
 ## 3. Edit the copy and CTAs
 Everything is in the `CONFIG` block at the top of the `<script>` in `index.html`:
-- `ctas`: the end-screen buttons. "Book a discussion" goes to `/book`, and "Email us" opens an email to info@arcadea.com.au. `inlineCta` also points to `/book`. The `/book` page comes from the `feat/book-page` branch, so it has to be live before the webinar link is sent out.
+- `ctas`: the end-screen buttons. "Book a discussion" goes to `/book`, and "Email us" opens an email to info@arcadea.com.au. `inlineCta` also points to `/book`. `/book` is a server redirect (in `public/.htaccess`) to https://calendly.com/arcadea-property/call-with-matt.
 - Opt-in wording (compliance review). It links to `/privacy-policy`.
 - `meta`: update "Approx. 45 minutes" to the real running time
 - `inlineCta.showAt`: set it to a number of seconds to show a "Book a discussion" banner under the video from that point (e.g. `1800` = 30 min). It stays hidden while this is `null`.
