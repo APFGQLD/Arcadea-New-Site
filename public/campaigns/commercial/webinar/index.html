@@ -180,6 +180,15 @@
   .progress > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent-gold-light); }
   .time { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: .9rem; white-space: nowrap; }
 
+  /* Full screen: the stage and controls go full screen together, so the controls
+     stay available and the click shield still blocks seeking. */
+  .viewer:fullscreen { display: flex; flex-direction: column; background: #000; padding: 0 24px 18px; }
+  .viewer:-webkit-full-screen { display: flex; flex-direction: column; background: #000; padding: 0 24px 18px; width: 100%; height: 100%; }
+  .viewer:fullscreen .stage { flex: 1; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; margin: 0 -24px; }
+  .viewer:-webkit-full-screen .stage { flex: 1; min-height: 0; aspect-ratio: auto; border: 0; border-radius: 0; margin: 0 -24px; }
+  .viewer:fullscreen .end-panel { position: absolute; inset: 0; min-height: 0; }
+  .viewer:-webkit-full-screen .end-panel { position: absolute; inset: 0; min-height: 0; }
+
   .inline-cta {
     margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
     border: 1px solid var(--panel-border); border-radius: var(--radius-panel); padding: 22px 28px;
@@ -270,6 +279,7 @@
       <span class="who" id="who"></span>
     </div>
 
+    <div class="viewer" id="viewer">
     <div class="stage" id="stage">
       <div class="frame"><div id="player"></div></div>
       <div class="shield" aria-hidden="true"></div>
@@ -291,6 +301,12 @@
     </div>
 
     <div class="controls" id="controls">
+      <button class="icon-btn" type="button" id="playBtn" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path id="icoPause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+          <path id="icoPlay" d="M8 5l11 7-11 7z" hidden/>
+        </svg>
+      </button>
       <button class="icon-btn" type="button" id="muteBtn" aria-label="Mute">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
@@ -301,6 +317,13 @@
       <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
       <div class="progress" aria-hidden="true"><i id="bar"></i></div>
       <span class="time" id="time">0:00</span>
+      <button class="icon-btn" type="button" id="fsBtn" aria-label="Full screen" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path id="fsEnter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+          <path id="fsExit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" hidden/>
+        </svg>
+      </button>
+    </div>
     </div>
 
     <div class="inline-cta" id="inlineCta" hidden>
@@ -322,6 +345,9 @@
 const CONFIG = {
   // YouTube video ID (the bit after watch?v=). Upload as UNLISTED with embedding allowed.
   youtubeId: "0KFWB3kDSx4",
+
+  // The pause button holds the video for this many seconds, then it carries on by itself.
+  pauseSeconds: 90,
 
   // Google Apps Script web-app URL (see SETUP.md). Leave empty to log to the console only.
   trackingUrl: "https://script.google.com/macros/s/AKfycbzazkiz7varUhEZ-oPGY9Ui0eKkHhP6DiCjeRL1uzTJnjCr-IcugJPjj0ZxsVPzmN9ewA/exec",
@@ -476,15 +502,19 @@ const CONFIG = {
   function onStateChange(e) {
     const S = YT.PlayerState;
     if (!duration) duration = player.getDuration() || 0;
+    setPlayIcon(e.data === S.PLAYING || e.data === S.BUFFERING);
     if (e.data === S.PLAYING) {
+      clearHold();
       hideOverlay();
       startTicking();
     } else if (e.data === S.PAUSED) {
       stopTicking();
       saveProgress();
       send("progress");
-      if (!ended) showOverlay("Paused. Click to keep watching", true);
+      if (holdUntil) renderHold();
+      else if (!ended) showOverlay("Paused. Click to keep watching", true);
     } else if (e.data === S.ENDED) {
+      clearHold();
       stopTicking();
       maxSec = Math.max(maxSec, duration);
       finish();
@@ -559,9 +589,75 @@ const CONFIG = {
     $("startOverlay").hidden = false;
   }
   function hideOverlay() { $("startOverlay").hidden = true; }
-  $("startBtn").addEventListener("click", () => { hideOverlay(); startPlayback(); });
+  $("startBtn").addEventListener("click", () => { hideOverlay(); if (holdUntil) resumeFromHold(); else startPlayback(); });
 
-  /* ---------- Volume (the only control) ---------- */
+  /* ---------- Pause / play (pauses are capped, then playback resumes) ---------- */
+  let holdUntil = 0, holdTimer = null;
+  function setPlayIcon(playing) {
+    $("icoPause").toggleAttribute("hidden", !playing);
+    $("icoPlay").toggleAttribute("hidden", playing);
+    $("playBtn").setAttribute("aria-label", playing ? "Pause" : "Play");
+  }
+  function clearHold() { holdUntil = 0; clearInterval(holdTimer); holdTimer = null; }
+  function renderHold() {
+    const left = Math.max(0, Math.ceil((holdUntil - Date.now()) / 1000));
+    if (!left) { resumeFromHold(); return; }
+    showOverlay(`Paused. Resuming in ${fmt(left)}`, true);
+  }
+  function resumeFromHold() {
+    clearHold();
+    hideOverlay();
+    if (!ended) player.playVideo();
+  }
+  $("playBtn").addEventListener("click", () => {
+    if (!player || !ready || ended) return;
+    const st = player.getPlayerState();
+    if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
+      holdUntil = Date.now() + (CONFIG.pauseSeconds || 90) * 1000;
+      clearInterval(holdTimer);
+      holdTimer = setInterval(renderHold, 500); // works off the clock, so a throttled background tab still resumes on time
+      player.pauseVideo();
+      renderHold();
+    } else if (holdUntil) {
+      resumeFromHold();
+    } else {
+      hideOverlay();
+      startPlayback();
+    }
+  });
+
+  /* ---------- Full screen ---------- */
+  // iPhone Safari only allows full screen on <video> elements, so the button
+  // stays hidden there; iPad, Android and desktop browsers all support it.
+  const shell = $("viewer");
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  function toggleFullscreen() {
+    try {
+      if (fsElement()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        const req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+        const p = req.call(shell);
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (e) { /* ignore: full screen is a nicety */ }
+  }
+  function onFsChange() {
+    const on = fsElement() === shell;
+    $("fsEnter").toggleAttribute("hidden", on);
+    $("fsExit").toggleAttribute("hidden", !on);
+    $("fsBtn").setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+  }
+  if (fsSupported) {
+    $("fsBtn").hidden = false;
+    $("fsBtn").addEventListener("click", toggleFullscreen);
+    document.querySelector(".shield").addEventListener("dblclick", toggleFullscreen);
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+  }
+
+  /* ---------- Volume (no seeking, by design) ---------- */
   function applyVolume() {
     if (!player || !ready) return;
     const v = Number($("volume").value);
