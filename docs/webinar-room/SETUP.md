@@ -1,6 +1,6 @@
 # Webinar room: setup
 
-A gated replay page: viewers register, the video autoplays with sound, the only control is volume, and when it ends the video is replaced by your CTAs. Every viewer lands in a Google Sheet showing how far they got.
+A gated replay page: viewers register, the video autoplays with sound, the controls are a short pause, volume and full screen, and when it ends the video is replaced by your CTAs. Every viewer lands in a Google Sheet showing how far they got.
 
 Cost: $0 (YouTube + Google Sheets; the page is served by the main site).
 
@@ -49,7 +49,9 @@ The offer is set by `WEBINAR` in `src/data/campaigns/commercialIndustrial.js`. S
 
 ## How it behaves
 - **Autoplay with sound**: the video starts on the "Enter the room" click, which browsers count as permission for audio. If a browser still blocks it, the viewer sees a single play button.
-- **No scrubbing or pausing**: clicks on the video are blocked, YouTube's controls and keyboard shortcuts are off. YouTube's title bar and logo show for a few seconds at the start and then fade. Don't try to crop them out by oversizing or clipping the iframe: YouTube pauses any player that isn't fully visible. If the video is paused anyway (phone locks, headphones unplugged), a "Paused. Click to keep watching" button appears.
+- **No scrubbing**: clicks on the video are blocked, YouTube's controls and keyboard shortcuts are off. YouTube's title bar and logo show for a few seconds at the start and then fade. Don't try to crop them out by oversizing or clipping the iframe: YouTube pauses any player that isn't fully visible.
+- **Short pauses only**: the pause button holds the video for 90 seconds (`CONFIG.pauseSeconds`), with a countdown on screen, then playback carries on by itself. Viewers can resume sooner with either play button. If the video stops some other way (phone locks, headphones unplugged), a "Paused. Click to keep watching" button appears instead.
+- **Full screen**: the button at the right of the controls takes the video and controls full screen together; double-clicking the video does the same. It's hidden on iPhone, which only allows full screen for native video players.
 - **Returning viewers** are remembered on that device. They see "Welcome back" and resume a few seconds before where they left off.
 - **"How far they got"** is the furthest point reached. Because viewers can't skip ahead, that is time actually watched. Progress is saved every 20 seconds, at 25/50/75/90%, on pause, and when the tab is closed.
 - **When the video ends**, it's swapped for the CTA panel, so YouTube's "more videos" end screen never shows.
