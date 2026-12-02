@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webinar Replay · Arcadea Property</title>
+<meta name="description" content="Watch the replay: the great Australian property investment shift.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300..700&family=Josefin+Sans:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #141414;
+    --bg-tertiary: #1f1f1f;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --border-color: #2a2a2a;
+    --accent-gold: #85714d;
+    --accent-gold-light: #a68d60;
+    --accent-gold-dark: #66573b;
+    --gold-on-photo: #d6c08a;
+    --panel-border: rgba(133, 113, 77, 0.35);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --on-photo-soft: rgba(255, 255, 255, 0.88);
+    --font-heading: "Josefin Sans", "Urbanist", system-ui, sans-serif;
+    --font-main: "Urbanist", system-ui, -apple-system, sans-serif;
+    --content-width: min(85vw, 1280px);
+    --radius-card: 40px;
+    --radius-panel: 24px;
+    --radius-field: 20px;
+  }
+  @media (max-width: 1023px) {
+    :root { --content-width: 90vw; --radius-card: 20px; --radius-panel: 16px; }
+  }
+  @media (max-width: 480px) {
+    :root { --content-width: calc(100vw - 32px); }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent-gold-light); outline-offset: 3px; }
+
+  .wrap { width: var(--content-width); margin: 0 auto; }
+  .eyebrow {
+    font-size: 0.78rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--accent-gold-light); margin: 0 0 20px;
+  }
+  .on-photo .eyebrow { color: var(--gold-on-photo); }
+  h1, h2 { font-family: var(--font-heading); font-weight: 300; line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(2.4rem, 6vw, 5.2rem); }
+  h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
+  .gold { color: var(--gold-on-photo); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font: 500 0.85rem/1 var(--font-main); letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 20px 34px; border: 1px solid transparent; cursor: pointer; text-decoration: none; text-align: center;
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+  .btn-primary { background: var(--accent-gold); color: #fff; border-radius: 999px; }
+  .btn-primary:hover { background: var(--accent-gold-dark); }
+  .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); border-radius: 0; }
+  .btn-ghost:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+  .btn[disabled] { opacity: .6; cursor: progress; }
+  .text-btn {
+    background: none; border: 0; padding: 0; cursor: pointer; color: var(--accent-gold-light);
+    font: inherit; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px;
+  }
+
+  /* ---------- Gate ---------- */
+  .gate {
+    position: relative; min-height: 100vh; display: flex; flex-direction: column;
+    background: #000 url("/images/campaigns/commercial-industrial/hero-1536.jpg") center / cover no-repeat;
+  }
+  .gate::before { content: ""; position: absolute; inset: 0; background: var(--scrim); }
+  .gate > * { position: relative; }
+  .gate-top { padding: 36px 0 0; }
+  .wordmark { height: 22px; width: auto; display: block; }
+  .gate-body {
+    flex: 1; display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center;
+    padding: 64px 0 96px;
+  }
+  .gate-copy p.sub { color: var(--on-photo-soft); font-size: 1.15rem; max-width: 34ch; margin: 28px 0 0; }
+  .gate-copy .meta { margin-top: 32px; display: flex; gap: 28px; flex-wrap: wrap; color: var(--on-photo-soft); font-size: .95rem; }
+  .gate-copy .meta span::before { content: ""; display: inline-block; width: 14px; height: 1px; background: var(--gold-on-photo); vertical-align: middle; margin-right: 10px; }
+
+  .card {
+    background: rgba(10,10,10,.92); border: 1px solid var(--panel-border);
+    border-radius: var(--radius-panel); padding: 40px;
+  }
+  .card h2 { font-size: 1.9rem; margin-bottom: 8px; }
+  .card .lede { color: var(--text-secondary); margin: 0 0 28px; font-size: 1rem; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px; }
+  .field input {
+    width: 100%; background: var(--bg-secondary); border: 1px solid var(--border-color); color: #fff;
+    border-radius: var(--radius-field); padding: 15px 18px; font: inherit; font-size: 1rem;
+  }
+  .field input:focus { border-color: var(--accent-gold); outline: none; }
+  .field input:focus-visible { outline: 2px solid var(--accent-gold-light); outline-offset: 3px; }
+  .card .btn { width: 100%; margin-top: 8px; }
+  .fineprint { color: var(--text-secondary); font-size: .82rem; line-height: 1.5; margin: 18px 0 0; }
+  .form-error { color: #e0a899; font-size: .9rem; margin: 0 0 12px; }
+  .welcome-name { font-family: var(--font-heading); font-weight: 300; font-size: 1.9rem; margin: 0 0 6px; }
+
+  /* ---------- Room ---------- */
+  .room-top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0; border-bottom: 1px solid var(--border-color); }
+  .tag { font-size: .72rem; letter-spacing: .4em; text-transform: uppercase; color: var(--accent-gold-light); }
+  .room-head { padding: 48px 0 28px; display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .room-head h1 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
+  .room-head .who { color: var(--text-secondary); font-size: .95rem; }
+
+  .stage {
+    position: relative; aspect-ratio: 16 / 9; background: #000;
+    border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--border-color);
+  }
+  /* Keep the iframe exactly inside the frame. YouTube pauses playback when any part
+     of the player is clipped or off-screen, so don't crop it to hide the title bar. */
+  .frame { position: absolute; inset: 0; }
+  .frame iframe, .frame #player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .shield { position: absolute; inset: 0; z-index: 2; cursor: default; }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px;
+    background: rgba(0,0,0,.72);
+  }
+  .overlay p { margin: 0; color: var(--on-photo-soft); }
+  .play-btn {
+    width: 88px; height: 88px; border-radius: 50%; background: var(--accent-gold); border: 0; cursor: pointer;
+    display: grid; place-items: center; transition: background-color .2s;
+  }
+  .play-btn:hover { background: var(--accent-gold-dark); }
+  .play-btn svg { width: 30px; height: 30px; margin-left: 5px; fill: #fff; }
+
+  .ended .frame, .ended .shield { display: none; }
+  .end-panel {
+    position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(28px, 6vw, 80px);
+    background: #000 url("/images/campaigns/commercial-industrial/hero-1536.jpg") center / cover no-repeat;
+  }
+  .end-panel::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.72); }
+  .end-panel > * { position: relative; }
+  .end-panel h2 { font-size: clamp(2rem, 4.5vw, 4rem); max-width: 16ch; }
+  .end-panel p.sub { color: var(--on-photo-soft); max-width: 52ch; margin: 18px 0 0; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+  .end-panel .text-btn { margin-top: 28px; align-self: flex-start; color: var(--gold-on-photo); }
+
+  .controls {
+    display: flex; align-items: center; gap: 18px; padding: 18px 4px 0;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-color); background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: #fff; flex: none; transition: border-color .2s;
+  }
+  .icon-btn:hover { border-color: var(--accent-gold-light); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 120px; height: 24px; background: transparent; cursor: pointer; flex: none; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--accent-gold-light) var(--v, 100%), #3a3a3a var(--v, 100%)); }
+  input[type="range"]::-moz-range-track { height: 2px; background: var(--border-color); }
+  input[type="range"]::-moz-range-progress { height: 2px; background: var(--accent-gold-light); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-gold-light); margin-top: -6px; border: 0; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-gold-light); border: 0; }
+  .progress { flex: 1; height: 2px; background: var(--border-color); position: relative; min-width: 40px; margin-left: 20px; }
+  .progress::before { content: ""; position: absolute; left: -20px; top: -9px; height: 20px; width: 1px; background: var(--border-color); }
+  .progress > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent-gold-light); }
+  .time { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: .9rem; white-space: nowrap; }
+
+  .inline-cta {
+    margin-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    border: 1px solid var(--panel-border); border-radius: var(--radius-panel); padding: 22px 28px;
+  }
+  .inline-cta p { margin: 0; color: var(--text-secondary); }
+  .inline-cta strong { color: #fff; font-weight: 500; }
+
+  footer { padding: 72px 0 56px; color: var(--text-secondary); font-size: .82rem; line-height: 1.6; }
+  footer p { max-width: 90ch; margin: 0 0 12px; }
+
+  @media (max-width: 1023px) {
+    .gate-body { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 64px; }
+    .card { padding: 28px; }
+  }
+  @media (max-width: 640px) {
+    .room-head { padding: 32px 0 20px; }
+    .stage.ended { aspect-ratio: auto; min-height: 480px; }
+    .end-panel { position: relative; inset: auto; min-height: 480px; }
+    .cta-row .btn { width: 100%; }
+    input[type="range"] { width: 80px; }
+    .controls { gap: 12px; }
+    .btn { padding: 18px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= GATE ================= -->
+<section class="gate on-photo" id="gate">
+  <div class="gate-top wrap">
+    <img class="wordmark" src="/images/campaigns/commercial-industrial/arcadea-wordmark-white.png" alt="Arcadea Property">
+  </div>
+  <div class="gate-body wrap">
+    <div class="gate-copy">
+      <p class="eyebrow" data-config="eyebrow"></p>
+      <h1 id="gateTitle"></h1>
+      <p class="sub" data-config="subtitle"></p>
+      <div class="meta" id="gateMeta"></div>
+    </div>
+
+    <div class="card">
+      <!-- New viewer -->
+      <form id="joinForm" novalidate>
+        <h2>Watch the replay</h2>
+        <p class="lede">Enter your details and the session starts straight away.</p>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="field">
+          <label for="fName">Full name</label>
+          <input id="fName" name="name" autocomplete="name" required maxlength="120">
+        </div>
+        <div class="field">
+          <label for="fEmail">Email</label>
+          <input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="160">
+        </div>
+        <div class="field">
+          <label for="fPhone" id="fPhoneLabel">Mobile</label>
+          <input id="fPhone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+        </div>
+        <button class="btn btn-primary" type="submit" id="joinBtn">Enter the room →</button>
+        <p class="fineprint" id="privacyNote"></p>
+      </form>
+
+      <!-- Returning viewer -->
+      <div id="welcomeBack" hidden>
+        <p class="eyebrow" id="wbEyebrow">Welcome back</p>
+        <p class="welcome-name" id="wbName"></p>
+        <p class="lede" id="wbLede">Pick up where you left off.</p>
+        <button class="btn btn-primary" type="button" id="resumeBtn">Continue watching →</button>
+        <p class="fineprint"><button class="text-btn" type="button" id="notYou">Not you?</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROOM ================= -->
+<main id="room" hidden>
+  <div class="wrap">
+    <div class="room-top">
+      <img class="wordmark" src="/images/campaigns/commercial-industrial/arcadea-wordmark-white.png" alt="Arcadea Property">
+      <span class="tag">Webinar replay</span>
+    </div>
+
+    <div class="room-head">
+      <h1 id="roomTitle"></h1>
+      <span class="who" id="who"></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="frame"><div id="player"></div></div>
+      <div class="shield" aria-hidden="true"></div>
+
+      <div class="overlay" id="startOverlay" hidden>
+        <button class="play-btn" type="button" id="startBtn" aria-label="Start the replay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg>
+        </button>
+        <p id="startMsg">Click to start the replay</p>
+      </div>
+
+      <div class="end-panel on-photo" id="endPanel" hidden>
+        <p class="eyebrow" data-config="endEyebrow"></p>
+        <h2 data-config="endTitle"></h2>
+        <p class="sub" data-config="endText"></p>
+        <div class="cta-row" id="endCtas"></div>
+        <button class="text-btn" type="button" id="replayBtn">Watch again</button>
+      </div>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="icon-btn" type="button" id="muteBtn" aria-label="Mute">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+          <path id="waves" d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" stroke-linecap="round"/>
+          <path id="cross" d="M16.5 9.5l5 5m0-5l-5 5" stroke-linecap="round" hidden/>
+        </svg>
+      </button>
+      <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <span class="time" id="time">0:00</span>
+    </div>
+
+    <div class="inline-cta" id="inlineCta" hidden>
+      <p><strong data-config="inlineCtaTitle"></strong> <span data-config="inlineCtaText"></span></p>
+      <a class="btn btn-primary" id="inlineCtaBtn" target="_blank" rel="noopener"></a>
+    </div>
+
+    <footer>
+      <p id="disclaimer"></p>
+      <p>© <span id="year"></span> Arcadea Property</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   CONFIG: everything you'd normally change lives here.
+   ===================================================================== */
+const CONFIG = {
+  // YouTube video ID (the bit after watch?v=). Upload as UNLISTED with embedding allowed.
+  youtubeId: "0KFWB3kDSx4",
+
+  // Google Apps Script web-app URL (see SETUP.md). Leave empty to log to the console only.
+  trackingUrl: "https://script.google.com/macros/s/AKfycbzazkiz7varUhEZ-oPGY9Ui0eKkHhP6DiCjeRL1uzTJnjCr-IcugJPjj0ZxsVPzmN9ewA/exec",
+
+  requirePhone: false,
+  resumeWhereLeftOff: true,
+
+  eyebrow: "Webinar replay",
+  titleLine1: "The great Australian",
+  titleLine2: "property investment shift.",
+  subtitle: "Seven reasons commercial and industrial property is drawing investors away from residential.",
+  meta: ["Approx. 10 minutes", "Commercial & industrial property", "General information only"],
+  privacyNote: 'By entering, you agree that Arcadea Property may contact you about this webinar and related opportunities. You can opt out at any time. <a href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>.',
+
+  // Optional banner under the video, shown from this many seconds in (null = never).
+  inlineCta: {
+    showAt: null,
+    title: "Questions as you watch?",
+    text: "Book a 20-minute call with our team.",
+    label: "Book a discussion →",
+    url: "/book",
+  },
+
+  // Shown in place of the video when it finishes.
+  endEyebrow: "Thanks for watching",
+  endTitle: "Your next step.",
+  endText: "Book a 20-minute initial discussion on Zoom or Teams. No obligation, no pressure. We'll walk you through current opportunities and answer your questions.",
+  ctas: [
+    { label: "Book a discussion →", url: "/book", style: "primary" },
+    { label: "Email us", url: "mailto:info@arcadea.com.au?subject=Webinar%20replay%20enquiry", style: "ghost" },
+  ],
+
+  disclaimer: "The information in this webinar is general in nature and does not take into account your objectives, financial situation or needs. It is not financial, tax or legal advice. Figures are illustrative or sourced from third-party research as cited and may change. Past performance and forecasts are not reliable indicators of future returns. Seek independent advice from a licensed financial adviser, accountant or SMSF specialist before making any investment decision.",
+};
+
+/* ===================================================================== */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const KEY = "arcadea_webinar_";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(KEY + k); } catch (e) {} },
+  };
+
+  /* ---------- Fill copy from config ---------- */
+  document.querySelectorAll("[data-config]").forEach((el) => { el.textContent = CONFIG[el.dataset.config] || ""; });
+  [["inlineCtaTitle", "title"], ["inlineCtaText", "text"]].forEach(([k, f]) => {
+    const el = document.querySelector(`[data-config="${k}"]`); if (el) el.textContent = CONFIG.inlineCta[f];
+  });
+  const title = (el) => { el.innerHTML = ""; el.append(CONFIG.titleLine1, document.createElement("br")); const s = document.createElement("span"); s.className = "gold"; s.textContent = CONFIG.titleLine2; el.append(s); };
+  title($("gateTitle"));
+  $("roomTitle").textContent = `${CONFIG.titleLine1} ${CONFIG.titleLine2}`;
+  CONFIG.meta.forEach((m) => { const s = document.createElement("span"); s.textContent = m; $("gateMeta").append(s); });
+  $("privacyNote").innerHTML = CONFIG.privacyNote;
+  $("disclaimer").textContent = CONFIG.disclaimer;
+  $("year").textContent = new Date().getFullYear();
+  if (CONFIG.requirePhone) { $("fPhone").required = true; } else { $("fPhoneLabel").textContent = "Mobile (optional)"; }
+  $("inlineCtaBtn").textContent = CONFIG.inlineCta.label;
+  $("inlineCtaBtn").href = CONFIG.inlineCta.url;
+  $("inlineCtaBtn").dataset.cta = "Inline: " + CONFIG.inlineCta.label;
+  CONFIG.ctas.forEach((c) => {
+    const a = document.createElement("a");
+    a.className = "btn " + (c.style === "primary" ? "btn-primary" : "btn-ghost");
+    a.href = c.url; a.textContent = c.label; a.dataset.cta = c.label;
+    if (!c.url.startsWith("tel:") && !c.url.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
+    $("endCtas").append(a);
+  });
+
+  /* ---------- URL params: UTMs (first touch) and optional prefill ---------- */
+  const params = new URLSearchParams(location.search);
+  const utm = {};
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach((k) => { if (params.get(k)) utm[k] = params.get(k).slice(0, 120); });
+  if (Object.keys(utm).length && !store.get("utm")) store.set("utm", utm);
+  const firstTouch = store.get("utm") || utm;
+  if (params.get("name")) $("fName").value = params.get("name");
+  if (params.get("email")) $("fEmail").value = params.get("email");
+  if (params.has("name") || params.has("email")) {
+    params.delete("name"); params.delete("email");
+    const q = params.toString();
+    history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+  }
+
+  /* ---------- State ---------- */
+  const posKey = "pos_" + CONFIG.youtubeId;
+  const maxKey = "max_" + CONFIG.youtubeId;
+  let viewer = store.get("viewer");
+  let viewerId = store.get("id");
+  if (!viewerId) { viewerId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); store.set("id", viewerId); }
+  let player = null, ready = false, pendingStart = false, ended = false;
+  let duration = 0, maxSec = store.get(maxKey) || 0, tickTimer = null, sinceBeat = 0;
+  const sentMilestones = new Set();
+
+  /* ---------- Tracking ---------- */
+  function payload(event, extra) {
+    const pct = duration ? Math.min(100, Math.round((maxSec / duration) * 100)) : 0;
+    return Object.assign({
+      event, viewerId,
+      name: viewer && viewer.name, email: viewer && viewer.email, phone: viewer && viewer.phone,
+      video: CONFIG.youtubeId,
+      watchedSeconds: Math.floor(maxSec), durationSeconds: Math.floor(duration), percent: pct,
+      page: location.origin + location.pathname, referrer: document.referrer || "",
+      ts: new Date().toISOString(), userAgent: navigator.userAgent,
+    }, firstTouch, extra || {});
+  }
+  function send(event, extra, useBeacon) {
+    if (!viewer) return;
+    const body = JSON.stringify(payload(event, extra));
+    if (!CONFIG.trackingUrl) { console.log("[track]", JSON.parse(body)); return; }
+    try {
+      if (useBeacon && navigator.sendBeacon) {
+        navigator.sendBeacon(CONFIG.trackingUrl, new Blob([body], { type: "text/plain;charset=utf-8" }));
+      } else {
+        fetch(CONFIG.trackingUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      }
+    } catch (e) { /* tracking must never break playback */ }
+  }
+
+  /* ---------- YouTube player ---------- */
+  window.onYouTubeIframeAPIReady = function () {
+    const vars = { controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1, modestbranding: 1, cc_load_policy: 0 };
+    if (location.origin && location.origin !== "null") vars.origin = location.origin;
+    player = new YT.Player("player", {
+      host: "https://www.youtube-nocookie.com",
+      videoId: CONFIG.youtubeId,
+      playerVars: vars,
+      events: { onReady, onStateChange, onError },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.append(tag);
+
+  function onReady() {
+    ready = true;
+    const iframe = player.getIframe();
+    iframe.setAttribute("tabindex", "-1");
+    iframe.setAttribute("title", "Webinar replay");
+    duration = player.getDuration() || 0;
+    const vol = store.get("vol");
+    if (typeof vol === "number") { $("volume").value = vol; }
+    applyVolume();
+    renderTime(0);
+    if (pendingStart) startPlayback();
+  }
+
+  function onError(e) {
+    showOverlay("The video couldn't load (YouTube error " + e.data + "). Please refresh, or contact us and we'll send you a link.", false);
+  }
+
+  function onStateChange(e) {
+    const S = YT.PlayerState;
+    if (!duration) duration = player.getDuration() || 0;
+    if (e.data === S.PLAYING) {
+      hideOverlay();
+      startTicking();
+    } else if (e.data === S.PAUSED) {
+      stopTicking();
+      saveProgress();
+      send("progress");
+      if (!ended) showOverlay("Paused. Click to keep watching", true);
+    } else if (e.data === S.ENDED) {
+      stopTicking();
+      maxSec = Math.max(maxSec, duration);
+      finish();
+    }
+  }
+
+  function startPlayback() {
+    if (!ready) { pendingStart = true; showOverlay("Loading the replay…", false); return; }
+    pendingStart = false;
+    ended = false;
+    $("stage").classList.remove("ended");
+    $("endPanel").hidden = true;
+    const pos = store.get(posKey) || 0;
+    if (CONFIG.resumeWhereLeftOff && pos > 15 && duration && pos < duration - 15) {
+      player.seekTo(Math.max(0, pos - 3), true);
+    }
+    applyVolume();
+    player.playVideo();
+    // Some browsers block audible autoplay; fall back to a single click.
+    setTimeout(() => {
+      const st = player.getPlayerState();
+      if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING && !ended) {
+        showOverlay("Click to start the replay", true);
+      }
+    }, 2500);
+  }
+
+  /* ---------- Progress ---------- */
+  function tick() {
+    const t = player.getCurrentTime() || 0;
+    if (!duration) duration = player.getDuration() || 0;
+    if (t > maxSec) maxSec = t;
+    renderTime(t);
+    if (++sinceBeat >= 20) { sinceBeat = 0; saveProgress(); send("progress"); }
+    if (duration) {
+      const pct = (maxSec / duration) * 100;
+      [25, 50, 75, 90].forEach((m) => { if (pct >= m && !sentMilestones.has(m)) { sentMilestones.add(m); send("progress", { milestone: m }); } });
+    }
+    const ic = CONFIG.inlineCta;
+    if (ic && ic.showAt != null && t >= ic.showAt) $("inlineCta").hidden = false;
+  }
+  function startTicking() { if (!tickTimer) tickTimer = setInterval(tick, 1000); }
+  function stopTicking() { clearInterval(tickTimer); tickTimer = null; }
+  function saveProgress() {
+    if (!player || !ready) return;
+    store.set(posKey, ended ? 0 : (player.getCurrentTime() || 0));
+    store.set(maxKey, maxSec);
+  }
+  const fmt = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+  function renderTime(t) {
+    $("time").textContent = duration ? `${fmt(t)} / ${fmt(duration)}` : fmt(t);
+    $("bar").style.width = duration ? `${Math.min(100, (t / duration) * 100)}%` : "0";
+  }
+
+  function finish() {
+    ended = true;
+    saveProgress();
+    store.set(posKey, 0);
+    renderTime(duration);
+    hideOverlay();
+    $("stage").classList.add("ended");
+    $("endPanel").hidden = false;
+    $("controls").hidden = true;
+    if (CONFIG.inlineCta && CONFIG.inlineCta.showAt != null) $("inlineCta").hidden = true;
+    send("complete");
+  }
+
+  /* ---------- Overlay ---------- */
+  function showOverlay(msg, clickable) {
+    $("startMsg").textContent = msg;
+    $("startBtn").hidden = !clickable;
+    $("startOverlay").hidden = false;
+  }
+  function hideOverlay() { $("startOverlay").hidden = true; }
+  $("startBtn").addEventListener("click", () => { hideOverlay(); startPlayback(); });
+
+  /* ---------- Volume (the only control) ---------- */
+  function applyVolume() {
+    if (!player || !ready) return;
+    const v = Number($("volume").value);
+    player.setVolume(v);
+    if (v === 0) player.mute(); else player.unMute();
+    $("waves").toggleAttribute("hidden", v === 0);
+    $("cross").toggleAttribute("hidden", v !== 0);
+    $("muteBtn").setAttribute("aria-label", v === 0 ? "Unmute" : "Mute");
+    $("volume").style.setProperty("--v", v + "%");
+  }
+  let lastVol = 100;
+  $("volume").addEventListener("input", () => { store.set("vol", Number($("volume").value)); applyVolume(); });
+  $("muteBtn").addEventListener("click", () => {
+    const v = Number($("volume").value);
+    if (v > 0) { lastVol = v; $("volume").value = 0; } else { $("volume").value = lastVol || 100; }
+    store.set("vol", Number($("volume").value));
+    applyVolume();
+  });
+
+  /* ---------- Entering the room ---------- */
+  function enterRoom(isReturn) {
+    $("gate").hidden = true;
+    $("room").hidden = false;
+    $("controls").hidden = false;
+    $("who").textContent = viewer.name ? `Watching as ${viewer.name}` : "";
+    window.scrollTo(0, 0);
+    startPlayback(); // must run inside the click/submit handler so audio is allowed
+    send("join", { returning: isReturn, viaEnquiryForm: viewer.source === "enquiry" });
+  }
+
+  $("joinForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("fName").value.trim();
+    const email = $("fEmail").value.trim();
+    const phone = $("fPhone").value.trim();
+    const err = (m, el) => { $("formError").textContent = m; $("formError").hidden = false; el.focus(); };
+    if (!name) return err("Please enter your name.", $("fName"));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Please enter a valid email address.", $("fEmail"));
+    if (CONFIG.requirePhone && phone.replace(/\D/g, "").length < 8) return err("Please enter your mobile number.", $("fPhone"));
+    $("formError").hidden = true;
+    viewer = { name, email: email.toLowerCase(), phone };
+    store.set("viewer", viewer);
+    enterRoom(false);
+  });
+
+  if (viewer && viewer.email) {
+    $("joinForm").hidden = true;
+    $("welcomeBack").hidden = false;
+    $("wbName").textContent = viewer.name || viewer.email;
+    const pos = store.get(posKey) || 0;
+    if (!(CONFIG.resumeWhereLeftOff && pos > 15)) {
+      // Details saved by the enquiry form on /campaigns/commercial (same site), so no sign-up needed.
+      $("wbEyebrow").textContent = viewer.source === "enquiry" ? "Thanks, you're in" : "Welcome back";
+      $("wbLede").textContent = viewer.source === "enquiry" ? "Your replay is ready. Press play when you're set." : "Your replay is ready.";
+      $("resumeBtn").textContent = "Watch the replay →";
+    }
+  }
+  $("resumeBtn").addEventListener("click", () => enterRoom(true));
+  $("notYou").addEventListener("click", () => {
+    store.del("viewer"); store.del(posKey); store.del(maxKey); viewer = null; maxSec = 0;
+    $("welcomeBack").hidden = true; $("joinForm").hidden = false; $("fName").value = ""; $("fEmail").value = ""; $("fName").focus();
+  });
+
+  $("replayBtn").addEventListener("click", () => {
+    $("controls").hidden = false;
+    store.set(posKey, 0);
+    player.seekTo(0, true);
+    startPlayback();
+  });
+
+  /* ---------- CTA clicks ---------- */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-cta]");
+    if (a) send("cta", { cta: a.dataset.cta, ctaUrl: a.href }, true);
+  });
+
+  /* ---------- Leaving ---------- */
+  function onLeave() { if (viewer && ready && !ended) { saveProgress(); send("progress", { leaving: true }, true); } }
+  addEventListener("pagehide", onLeave);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") onLeave(); });
+})();
+</script>
+</body>
+</html>

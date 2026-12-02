@@ -2,6 +2,11 @@
   RewriteEngine On
   RewriteBase /
 
+  # /book (and /book/) goes straight to the Calendly booking page. It comes first so
+  # arcadea.com.au/book is a single hop. 302 rather than 301 so browsers don't
+  # cache it and the target can change later. Query strings (e.g. UTMs) carry over.
+  RewriteRule ^book/?$ https://calendly.com/arcadea-property/call-with-matt [L,R=302]
+
   # Canonicalize on www — arcadea.com.au and www.arcadea.com.au currently
   # serve identical content with no redirect, which splits SEO signals
   # between two domains. Force everything onto the www version.
