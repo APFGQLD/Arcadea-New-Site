@@ -51,7 +51,7 @@
     "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
     "terser": "^5.51.3",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vite-plugin-ssr": "^0.4.85"
   },
   "overrides": {
