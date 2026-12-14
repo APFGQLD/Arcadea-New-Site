@@ -24,7 +24,7 @@
     "@sanity/vision": "^6.19.0",
     "@supabase/supabase-js": "^2.95.3",
     "axios": "^1.21.0",
-    "i18next": "^25.8.0",
+    "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
